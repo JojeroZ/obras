@@ -4,35 +4,32 @@
  */
 package Formularios;
 
-import DModules.QryTodaInfoObras;
-import DModules.QryInsertarServicio;
+import DModules.QryGestionObras;
+import DModules.QryGestionServicios;
 import DSources.DSObras;
-
-// Imports de Java Swing y SQL
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 /**
  *
  * @author User
  */
 public class FServicios extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FServicios.class.getName());
-
-    // Lista para guardar la info de las obras y usarlas en el ComboBox
+    private static final Logger logger = Logger.getLogger(FServicios.class.getName());
     public List<DSObras> InfoObras = new ArrayList<>();
     
-    // Objeto para cargar la query de las obras
-    public QryTodaInfoObras qryObras = new QryTodaInfoObras();
-    /**
-     * Creates new form FServicios
-     */
+
+    private QryGestionObras gestionObras = new QryGestionObras();
+    private QryGestionServicios gestionServicios = new QryGestionServicios();
+
     public FServicios() {
         initComponents();
+        actualizarTabla();
     }
 
     /**
@@ -45,7 +42,7 @@ public class FServicios extends javax.swing.JFrame {
     private void initComponents() {
 
         jLayeredPane1 = new javax.swing.JLayeredPane();
-        jTabbedPane1 = new javax.swing.JTabbedPane();
+        jLabel1 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
@@ -65,7 +62,9 @@ public class FServicios extends javax.swing.JFrame {
         btnAtras = new javax.swing.JButton();
         txtNIF = new javax.swing.JTextField();
         comboBoxObra = new javax.swing.JComboBox<>();
-        jLabel1 = new javax.swing.JLabel();
+        jScrollPaneTabla = new javax.swing.JScrollPane();
+        tablaServicios = new javax.swing.JTable();
+        btnEliminar = new javax.swing.JButton();
 
         javax.swing.GroupLayout jLayeredPane1Layout = new javax.swing.GroupLayout(jLayeredPane1);
         jLayeredPane1.setLayout(jLayeredPane1Layout);
@@ -85,7 +84,10 @@ public class FServicios extends javax.swing.JFrame {
             }
         });
 
-        jLabel2.setText("NIF del trabajador");
+        jLabel1.setFont(new java.awt.Font("Malgun Gothic", 1, 36)); // NOI18N
+        jLabel1.setText("SERVICIOS");
+
+        jLabel2.setText("NIF del Trabajador:");
 
         jLabel3.setText("Fecha");
 
@@ -133,6 +135,32 @@ public class FServicios extends javax.swing.JFrame {
 
         comboBoxObra.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
+        tablaServicios.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        tablaServicios.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tablaServiciosMouseClicked(evt);
+            }
+        });
+        jScrollPaneTabla.setViewportView(tablaServicios);
+
+        btnEliminar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnEliminar.setText("Eliminar");
+        btnEliminar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEliminarActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -140,44 +168,48 @@ public class FServicios extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(39, 39, 39)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                        .addGroup(jPanel1Layout.createSequentialGroup()
-                            .addComponent(btnAtras)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(btnInsertar))
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
-                            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGap(1, 1, 1)
-                            .addComponent(txtDia, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGap(18, 18, 18)
-                            .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(txtMes, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGap(27, 27, 27)
-                            .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(txtAño, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGap(44, 44, 44)
-                            .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
-                            .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(txtHoraEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 73, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(txtHoraSalida, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGap(51, 51, 51))
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
-                            .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                            .addComponent(comboBoxObra, javax.swing.GroupLayout.PREFERRED_SIZE, 384, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel1Layout.createSequentialGroup()
-                            .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 102, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGap(18, 18, 18)
-                            .addComponent(txtNIF, javax.swing.GroupLayout.PREFERRED_SIZE, 385, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addContainerGap(71, Short.MAX_VALUE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(jScrollPaneTabla)
+                            .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(btnAtras)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnEliminar))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(1, 1, 1)
+                                .addComponent(txtDia, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtMes, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(27, 27, 27)
+                                .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtAño, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(44, 44, 44)
+                                .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 116, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(txtNIF))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(comboBoxObra, javax.swing.GroupLayout.PREFERRED_SIZE, 384, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addContainerGap(71, Short.MAX_VALUE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtHoraEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 73, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtHoraSalida, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnInsertar)
+                        .addGap(30, 30, 30))))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -206,63 +238,92 @@ public class FServicios extends javax.swing.JFrame {
                     .addComponent(jLabel9)
                     .addComponent(jLabel10)
                     .addComponent(txtHoraEntrada, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtHoraSalida, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(45, 45, 45)
+                    .addComponent(txtHoraSalida, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnInsertar))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPaneTabla, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnInsertar)
-                    .addComponent(btnAtras))
-                .addContainerGap(63, Short.MAX_VALUE))
+                    .addComponent(btnAtras)
+                    .addComponent(btnEliminar))
+                .addContainerGap(18, Short.MAX_VALUE))
         );
-
-        jTabbedPane1.addTab("Insertar", jPanel1);
-
-        jLabel1.setFont(new java.awt.Font("Malgun Gothic", 1, 36)); // NOI18N
-        jLabel1.setText("SERVICIOS");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jTabbedPane1)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+            .addGroup(layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 213, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(202, 202, 202))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 213, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(202, 202, 202))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addContainerGap())))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jTabbedPane1))
+                .addGap(8, 8, 8)
+                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(26, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
-        try {
-            // Carga la lista de obras desde la BBDD
-            InfoObras = qryObras.QryCargaTodaInfoObras();
-        } catch (SQLException ex) {
-            Logger.getLogger(FServicios.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(this, "Error al cargar las obras.", "Error", JOptionPane.ERROR_MESSAGE);
-        }
-        
-        comboBoxObra.removeAllItems();
-        
-        if (InfoObras.isEmpty()) {
-            logger.warning("No se cargaron obras, el ComboBox estará vacío.");
-            comboBoxObra.addItem("No hay obras disponibles");
-            comboBoxObra.setEnabled(false);
-        } else {
-            for (DSObras obra : InfoObras) {
-                comboBoxObra.addItem(obra.getDescripcion()); // Añadimos la descripción
+            try {
+            InfoObras = gestionObras.QryCargaTodaInfoObras();
+
+            // Limpiamos el ComboBox para que no se dupliquen los ítems si se abre varias veces
+            comboBoxObra.removeAllItems();
+
+            if (InfoObras.isEmpty()) {
+                logger.warning("No se cargaron obras de la base de datos.");
+                comboBoxObra.addItem("No hay obras disponibles");
+                comboBoxObra.setEnabled(false);
+                btnInsertar.setEnabled(false);
+            } else {
+                // Rellenamos el ComboBox con la descripción de cada obra
+                for (DSObras obra : InfoObras) {
+                    comboBoxObra.addItem(obra.getDescripcion());
+                }
+                comboBoxObra.setEnabled(true);
+                btnInsertar.setEnabled(true);
             }
+
+            // Aprovechamos para cargar la tabla de servicios nada más abrir la ventana
+            actualizarTabla();
+
+        } catch (SQLException ex) {
+            logger.log(Level.SEVERE, "Error al cargar datos iniciales en FServicios", ex);
+            JOptionPane.showMessageDialog(this, "Error al conectar con la base de datos.", "Error", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_formWindowOpened
 
+    private void actualizarTabla() {
+        try {
+            tablaServicios.setModel(gestionServicios.obtenerTablaServicios());
+
+            if (tablaServicios.getColumnCount() > 5) {
+                tablaServicios.getColumnModel().getColumn(5).setMinWidth(0);
+                tablaServicios.getColumnModel().getColumn(5).setMaxWidth(0);
+                tablaServicios.getColumnModel().getColumn(5).setPreferredWidth(0);
+
+                tablaServicios.getColumnModel().getColumn(6).setMinWidth(0);
+                tablaServicios.getColumnModel().getColumn(6).setMaxWidth(0);
+                tablaServicios.getColumnModel().getColumn(6).setPreferredWidth(0);
+            }
+        } catch (SQLException ex) {
+            logger.log(Level.SEVERE, "Error al cargar tabla", ex);
+        }
+    }
+    
     private void txtNIFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNIFActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtNIFActionPerformed
@@ -279,112 +340,99 @@ public class FServicios extends javax.swing.JFrame {
         String dia = txtDia.getText();
         String mes = txtMes.getText();
         String anio = txtAño.getText();
-        String horaEntrada = txtHoraEntrada.getText(); // Ej: "09:30" o "0930"
-        String horaSalida = txtHoraSalida.getText();   // Ej: "17:00" o "1700"
-
+        String horaEntrada = txtHoraEntrada.getText();
+        String horaSalida = txtHoraSalida.getText();
         String descripcionObraSel = (String) comboBoxObra.getSelectedItem();
 
-        // 2. Validación de campos vacíos
-        if (nif.isEmpty() || dia.isEmpty() || mes.isEmpty() || anio.isEmpty() ||
-            horaEntrada.isEmpty() || horaSalida.isEmpty() || descripcionObraSel == null ||
-            !comboBoxObra.isEnabled()) {
-
-            JOptionPane.showMessageDialog(this,
-                "Debes completar todos los campos y seleccionar una obra.",
-                "Error",
-                JOptionPane.ERROR_MESSAGE);
+        // Validación básica de campos
+        if (nif.isEmpty() || dia.isEmpty() || mes.isEmpty() || anio.isEmpty() || 
+            horaEntrada.isEmpty() || horaSalida.isEmpty() || descripcionObraSel == null) {
+            JOptionPane.showMessageDialog(this, "Por favor, completa todos los campos.");
             return;
         }
-
-        String fechaSql;
-        String horaEntradaF;
-        String horaSalidaF;
 
         try {
-            // --- VALIDACIÓN Y FORMATEO DE FECHA (para CHAR(8) -> YYYYMMDD) ---
-            // Asegurarse de que tengan el padding (ej: "5" -> "05")
-            String diaF = String.format("%02d", Integer.parseInt(dia));
-            String mesF = String.format("%02d", Integer.parseInt(mes));
+            // Formateo de fecha y horas
+            String fechaSql = anio + String.format("%02d", Integer.parseInt(mes)) + String.format("%02d", Integer.parseInt(dia));
+            String horaEntradaF = horaEntrada.replace(":", "");
+            String horaSalidaF = horaSalida.replace(":", "");
 
-            if (anio.length() != 4) {
-                JOptionPane.showMessageDialog(this, "El año debe tener 4 dígitos (ej: 2025).", "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-
-            // Formato YYYYMMDD
-            fechaSql = anio + mesF + diaF;
-
-            // --- VALIDACIÓN Y FORMATEO DE HORAS (para CHAR(4) -> HHMM) ---
-            // Quita los ":" si el usuario los puso (ej: "09:30" -> "0930")
-            horaEntradaF = horaEntrada.replace(":", "");
-            horaSalidaF = horaSalida.replace(":", "");
-
-            if (horaEntradaF.length() != 4 || horaSalidaF.length() != 4) {
-                JOptionPane.showMessageDialog(this, "Las horas deben estar en formato HHMM (ej: 0930 o 1700).", "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "El día, mes y año deben ser números.", "Error de Formato", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        // 4. Encontrar el CÓDIGO de la obra seleccionada (basado en la descripción)
-        String codigoObra = null;
-        for (DSObras obra : InfoObras) {
-            if (obra.getDescripcion().equals(descripcionObraSel)) {
-                codigoObra = obra.getCodigo();
-                break;
-            }
-        }
-
-        if (codigoObra == null) {
-            JOptionPane.showMessageDialog(this, "Error al encontrar el código de la obra seleccionada.", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        // 5. Llamar al módulo de inserción con los datos YA FORMATEADOS
-        try {
-            DModules.QryInsertarServicio insert = new DModules.QryInsertarServicio();
-
-            // Usamos las variables formateadas: fechaSql, horaEntradaF, horaSalidaF
-            boolean exito = insert.insertarServicio(nif, codigoObra, fechaSql, horaEntradaF, horaSalidaF);
-
-            // 6. Mostrar resultado
-            if (exito) {
-                JOptionPane.showMessageDialog(this, "Servicio guardado correctamente.",
-                    "Éxito",
-                    JOptionPane.INFORMATION_MESSAGE);
-
-                // Limpiar campos después de insertar
-                txtNIF.setText("");
-                txtDia.setText("");
-                txtMes.setText("");
-                txtAño.setText("");
-                txtHoraEntrada.setText("");
-                txtHoraSalida.setText("");
-                if (comboBoxObra.getItemCount() > 0) {
-                    comboBoxObra.setSelectedIndex(0);
+            // Buscamos el código de la obra seleccionada
+            String codigoObra = "";
+            for (DSObras obra : InfoObras) {
+                if (obra.getDescripcion().equals(descripcionObraSel)) {
+                    codigoObra = obra.getCodigo();
+                    break;
                 }
-
-            } else {
-                JOptionPane.showMessageDialog(this,
-                    "No se pudo guardar el servicio.",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
             }
+
+            // REGLA DE NEGOCIO: Verificar si el trabajador ya tiene otro servicio en ese horario
+            if (gestionServicios.verificarSolapamiento(nif, fechaSql, horaEntradaF, horaSalidaF)) {
+                JOptionPane.showMessageDialog(this, "El trabajador ya tiene un servicio asignado en esa fecha y horario.", "Conflicto", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
+            // Inserción
+            if (gestionServicios.insertarServicio(nif, codigoObra, fechaSql, horaEntradaF, horaSalidaF)) {
+                JOptionPane.showMessageDialog(this, "Servicio registrado correctamente.");
+                actualizarTabla(); // Refresca la tabla automáticamente
+                limpiarCampos();   // Método opcional para vaciar los cuadros de texto
+            }
+
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this,
-                "Error al intentar guardar el servicio: " + e.getMessage(),
-                "Error de Conexión/SQL",
-                JOptionPane.ERROR_MESSAGE);
-            logger.log(Level.SEVERE, "Error en btnInsertarActionPerformed", e);
-        }
+            JOptionPane.showMessageDialog(this, "Error al insertar: " + e.getMessage());
+            logger.log(Level.SEVERE, "Error en inserción de servicio", e);
+        }   
     }//GEN-LAST:event_btnInsertarActionPerformed
 
     private void txtDiaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDiaActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtDiaActionPerformed
 
+    private void tablaServiciosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tablaServiciosMouseClicked
+
+    }//GEN-LAST:event_tablaServiciosMouseClicked
+
+    private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
+                                         
+        int fila = tablaServicios.getSelectedRow();
+
+        if (fila == -1) {
+            JOptionPane.showMessageDialog(this, "Selecciona una fila en la tabla para borrar.");
+            return;
+        }
+
+        String nif = tablaServicios.getValueAt(fila, 5).toString();
+        String codObra = tablaServicios.getValueAt(fila, 6).toString();
+        String fecha = tablaServicios.getValueAt(fila, 2).toString();
+        String hEnt = tablaServicios.getValueAt(fila, 3).toString();
+
+        int resp = JOptionPane.showConfirmDialog(this, "¿Borrar servicio seleccionado?");
+        if (resp == JOptionPane.YES_OPTION) {
+            try {
+                if (gestionServicios.eliminarServicio(nif, codObra, fecha, hEnt)) {
+                    actualizarTabla(); // Refresca la lista
+                    JOptionPane.showMessageDialog(this, "Eliminado.");
+                }
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        }
+    }//GEN-LAST:event_btnEliminarActionPerformed
+
+    private void limpiarCampos() {
+        txtNIF.setText("");
+        txtDia.setText("");
+        txtMes.setText("");
+        txtAño.setText("");
+        txtHoraEntrada.setText("");
+        txtHoraSalida.setText("");
+        txtNIF.setEditable(true); // Volvemos a dejar que escriban el NIF
+        if (comboBoxObra.getItemCount() > 0) {
+            comboBoxObra.setSelectedIndex(0);
+        }
+    }
+    
     /**
      * @param args the command line arguments
      */
@@ -412,6 +460,7 @@ public class FServicios extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAtras;
+    private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnInsertar;
     private javax.swing.JComboBox<String> comboBoxObra;
     private javax.swing.JLabel jLabel1;
@@ -426,7 +475,8 @@ public class FServicios extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel9;
     private javax.swing.JLayeredPane jLayeredPane1;
     private javax.swing.JPanel jPanel1;
-    private javax.swing.JTabbedPane jTabbedPane1;
+    private javax.swing.JScrollPane jScrollPaneTabla;
+    private javax.swing.JTable tablaServicios;
     private javax.swing.JTextField txtAño;
     private javax.swing.JTextField txtDia;
     private javax.swing.JTextField txtHoraEntrada;

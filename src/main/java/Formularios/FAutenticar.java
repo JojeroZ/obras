@@ -4,29 +4,31 @@
  */
 package Formularios;
 
-import DModules.QryCargaTrabajadores;
+import DModules.QryGestionTrabajadores;
 import DSources.DSTrabajadores;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import javax.swing.JOptionPane;
 
 /**
  *
- * @author eromero
+ * @author jerol
  */
 public class FAutenticar extends javax.swing.JFrame {
 
     /**
      * Creates new form FAutenticar
      */
-    public static DSTrabajadores usuario;
-    public QryCargaTrabajadores CursorTrabajadores;
-    public String Desc;
-    public String contraseña;
-    public static boolean autentificarboolean;
-    public List<DSTrabajadores> ALDSTrabajadores= new ArrayList();
+    // Variables globales para la sesión
+    public static DSTrabajadores usuario; // El usuario que ha iniciado sesión
+    public static boolean autentificarboolean = false;
+    
+    // Lista para mantener los trabajadores en memoria
+    public List<DSTrabajadores> ALDSTrabajadores = new ArrayList<>();
+    
+    // Instancia del gestor de base de datos
+    private QryGestionTrabajadores gestion = new QryGestionTrabajadores();
      
     
 
@@ -148,54 +150,51 @@ public class FAutenticar extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void BEntrarAutenticacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BEntrarAutenticacionActionPerformed
-        // TODO add your handling code here:
-        contraseña= new String(jPasswordField1.getPassword());
-        System.out.println("AQUIIIIII: "+contraseña);
-        String nombreSeleccionado = (String) CBTrabajadores.getSelectedItem();
-        System.out.println("AQUIIIIII: "+nombreSeleccionado);
+        String passIngresada = new String(jPasswordField1.getPassword());
+        String seleccionCombo = (String) CBTrabajadores.getSelectedItem();
         
-        
-           for (DSTrabajadores t : ALDSTrabajadores) {
-               System.out.println("NOMBRE: "+ALDSTrabajadores.size());
-                System.out.println("NOMBRE: "+t.getNombre());
-                
-            if ((t.getDescripcion().equals(nombreSeleccionado))&&( t.getDescripcion().equals(contraseña))) {
-                
-                usuario = t;
-                autentificarboolean=true;
-                dispose();
-                
-                new FMenPrincipal().setVisible(true);
-                System.out.println("AQUIIIIII: "+usuario.getDescripcion());
-           }
-        }
-        
-        System.out.println("El nodo seleccionado es: "+this.CBTrabajadores.getSelectedIndex());
-        System.out.print("El registro seleccionado es: ");
-        System.out.println(ALDSTrabajadores.get(this.CBTrabajadores.getSelectedIndex()));
+        if (seleccionCombo == null) return;
 
-          
+        boolean encontrado = false;
+
+        for (DSTrabajadores t : ALDSTrabajadores) {
+            if (t.getDescripcion().equals(seleccionCombo)) {
+                
+                if (t.getDescripcion().equals(passIngresada)) {
+                    usuario = t;
+                    autentificarboolean = true;
+                    encontrado = true;
+                    
+                    this.dispose(); 
+                    new FMenPrincipal().setVisible(true);
+                    break;
+                }
+            }
+        }
+
+        if (!encontrado) {
+            JOptionPane.showMessageDialog(this, "Contraseña incorrecta", "Error de Login", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_BEntrarAutenticacionActionPerformed
 
     private void BCancelarAutenticacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BCancelarAutenticacionActionPerformed
-        // TODO add your handling code here:
+
         dispose();
     }//GEN-LAST:event_BCancelarAutenticacionActionPerformed
 
     private void AlIniciar(){
-        CursorTrabajadores = new QryCargaTrabajadores();
-        
         try {
-            ALDSTrabajadores = CursorTrabajadores.QryCargaTrabajadores();
-                    } catch (SQLException ex) {
-            Logger.getLogger(FAutenticar.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        System.out.println("Se ha cargado el Array List de Trabajadores");
-        for (DSTrabajadores Cursor : ALDSTrabajadores)
-           {
-               this.Desc = Cursor.getDescripcion();
-               this.CBTrabajadores.addItem(Desc);
+            ALDSTrabajadores = gestion.QryCargaTodaInfoTrabajadores();
+            
+            CBTrabajadores.removeAllItems();
+            
+            for (DSTrabajadores t : ALDSTrabajadores) {
+                CBTrabajadores.addItem(t.getDescripcion());
             }
+            
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error al conectar con la base de datos: " + ex.getMessage());
+        }
     }
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         // TODO add your handling code here:

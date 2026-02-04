@@ -1,72 +1,32 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package DSources;
 
 public class DServicios {
-    String NIF_Trab;
-    String Cod_Obras;
-    String Fecha;
-    String Hora_Inicio;
-    String Hora_Fin;
+    private String nifTrab;
+    private String codObra;
+    private String fecha;
+    private String horaEnt;
+    private String horaSal;
 
-    public DServicios(String NIF_Trab, String Cod_Obras, String Fecha, String Hora_Inicio, String Hora_Fin) {
-        this.NIF_Trab = NIF_Trab;
-        this.Cod_Obras = Cod_Obras;
-        this.Fecha = Fecha;
-        this.Hora_Inicio = Hora_Inicio;
-        this.Hora_Fin = Hora_Fin;
+    public DServicios(String nifTrab, String codObra, String fecha, String horaEnt, String horaSal) {
+        this.nifTrab = nifTrab;
+        this.codObra = codObra;
+        this.fecha = fecha;
+        this.horaEnt = horaEnt;
+        this.horaSal = horaSal;
     }
 
-    public String getNIF_Trab() {
-        return NIF_Trab;
-    }
+    public String getNifTrab() { return nifTrab; }
+    public void setNifTrab(String nifTrab) { this.nifTrab = nifTrab; }
 
-    public void setNIF_Trab(String NIF_Trab) {
-        this.NIF_Trab = NIF_Trab;
-    }
+    public String getCodObra() { return codObra; }
+    public void setCodObra(String codObra) { this.codObra = codObra; }
 
-    public String getCod_Obras() {
-        return Cod_Obras;
-    }
+    public String getFecha() { return fecha; }
+    public void setFecha(String fecha) { this.fecha = fecha; }
 
-    public void setCod_Obras(String Cod_Obras) {
-        this.Cod_Obras = Cod_Obras;
-    }
+    public String getHoraEnt() { return horaEnt; }
+    public void setHoraEnt(String horaEnt) { this.horaEnt = horaEnt; }
 
-    public String getFecha() {
-        return Fecha;
-    }
-
-    public void setFecha(String Fecha) {
-        this.Fecha = Fecha;
-    }
-
-    public String getHora_Inicio() {
-        return Hora_Inicio;
-    }
-
-    public void setHora_Inicio(String Hora_Inicio) {
-        this.Hora_Inicio = Hora_Inicio;
-    }
-
-    public String getHora_Fin() {
-        return Hora_Fin;
-    }
-
-    public void setHora_Fin(String Hora_Fin) {
-        this.Hora_Fin = Hora_Fin;
-    }
-
-    @Override
-    public String toString() {
-        return "DSServicios {" +
-               "NIF_Trab='" + NIF_Trab + '\'' +
-               ", Cod_Obras='" + Cod_Obras + '\'' +
-               ", Fecha='" + Fecha + '\'' +
-               ", Hora_Inicio='" + Hora_Inicio + '\'' +
-               ", Hora_Fin='" + Hora_Fin + '\'' +
-               '}';
-    }
+    public String getHoraSal() { return horaSal; }
+    public void setHoraSal(String horaSal) { this.horaSal = horaSal; }
 }

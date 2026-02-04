@@ -25,8 +25,8 @@ import java.util.logging.Logger;
 public class FMenPrincipal extends javax.swing.JFrame {
     
     private static final Logger LOGGER = Logger.getLogger(FMenPrincipal.class.getName());
-    boolean comprueba= FAutenticar.autentificarboolean;
-    DSTrabajadores user= FAutenticar.usuario;
+    boolean comprueba = FAutenticar.autentificarboolean;
+    DSTrabajadores user = FAutenticar.usuario;
     int Tipo;
     
     /**
@@ -162,7 +162,7 @@ public class FMenPrincipal extends javax.swing.JFrame {
         jMenuAutenti.add(jMenLogin);
         jMenuAutenti.add(jSeparator1);
 
-        jMenuCerrar.setText("Cerrar Cesion");
+        jMenuCerrar.setText("Cerrar Sesión");
         jMenuCerrar.setEnabled(false);
         jMenuCerrar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -277,49 +277,32 @@ public class FMenPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_jMenLoginActionPerformed
 
     private void IniciarFmenuPrincipal(){
-        
-        if(this.user==null){
+        if(this.user == null){
             jMenLogin.setEnabled(true);
-             jMenuCerrar.setEnabled(false);
-             jMMantenimiento.setEnabled(false);
-             jMenServicios.setEnabled(false);
-             
-        }else if (comprueba){
-        // TODO add your handling code here: 
-
-            Tipo= user.getTipo();
+            jMenuCerrar.setEnabled(false);
+            jMMantenimiento.setEnabled(false);
+            jMenServicios.setEnabled(false);
+        } else if (comprueba){
+            Tipo = user.getTipo();
             jMenLogin.setEnabled(false);
             jMenuCerrar.setEnabled(true);
-            String name= user.getDescripcion();
+            String name = user.getNombre();
             JLUsuario.setText(name);
             
-           if(Tipo==1){
-               jMMantenimiento.setEnabled(true);
-               jMenServicios.setEnabled(false);
-           
-           }
-           if(Tipo==0){
+            if(Tipo == 1){ // Administrador
+                jMMantenimiento.setEnabled(true);
+                jMenServicios.setEnabled(true);
+            } else if(Tipo == 0){ // Usuario normal
                 jMMantenimiento.setEnabled(false);
                 jMenServicios.setEnabled(true);
-           }
- 
+            }
         }
-        
     }
     private void jMenuCerrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuCerrarActionPerformed
-        // TODO add your handling code here:
-         // Limpia los valores globales de autenticación
-         
-         
-    FAutenticar.usuario = null;
-    FAutenticar.autentificarboolean = false;
-
-    // Cierra la ventana actual
-    this.dispose();
-
-    // Crea una nueva ventana principal limpia
-    FMenPrincipal fm = new FMenPrincipal();
-    fm.setVisible(true);
+        FAutenticar.usuario = null;
+        FAutenticar.autentificarboolean = false;
+        this.dispose();
+        new FMenPrincipal().setVisible(true);
     }//GEN-LAST:event_jMenuCerrarActionPerformed
 
     private void JTEUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_JTEUsuarioActionPerformed
@@ -327,9 +310,8 @@ public class FMenPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_JTEUsuarioActionPerformed
 
     private void jMenServiciosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenServiciosActionPerformed
-        this.setVisible(false);
-        FServicios fs = new FServicios(); // Asumo que tu form se llama FMantenimS
-        fs.setVisible(true);
+        this.dispose();
+        new FServicios().setVisible(true);
     }//GEN-LAST:event_jMenServiciosActionPerformed
 
     private void jMMantenimientoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMMantenimientoActionPerformed
@@ -337,198 +319,50 @@ public class FMenPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_jMMantenimientoActionPerformed
 
     private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
-        // TODO add your handling code here:
-        this.setVisible(false);
-        FMantenimT fm= new FMantenimT();
-        fm.setVisible(true);
+        this.dispose();
+        new FMantenimT().setVisible(true);
     }//GEN-LAST:event_jMenuItem1ActionPerformed
 
     private void jMenuItem2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem2ActionPerformed
-        // TODO add your handling code here:
-        this.setVisible(false);
-        FMantenimO fo= new FMantenimO();
-        fo.setVisible(true);
+        this.dispose();
+        new FMantenimO().setVisible(true);
     }//GEN-LAST:event_jMenuItem2ActionPerformed
 
-    private void jMenuItem6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem6ActionPerformed
-    Connection conInfObras = null;
-        try {
-            ConexionDB conector = new ConexionDB();
-            conInfObras = conector.conex;
-
-            String rutaRelativa = "./Informes/ListadoTrabajadores.jasper";
-
-            try {
-                JasperReport inforObras = (JasperReport) JRLoader.loadObjectFromFile(rutaRelativa);
-
-                JasperPrint printInfoObras = JasperFillManager.fillReport(inforObras, null, conInfObras);
-
-                JasperViewer jpViewerInfObras = new JasperViewer(printInfoObras, false);
-                jpViewerInfObras.setVisible(true);
-
-            } catch (JRException e) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Error al generar el informe:\n" + e.getMessage(), "Error de Reporte", javax.swing.JOptionPane.ERROR_MESSAGE);
-                LOGGER.log(Level.SEVERE, "Error al cargar o rellenar el JasperReport", e);
-            }
-
-        } catch (SQLException e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Error al conectar a la base de datos:\n" + e.getMessage(), "Error de Conexión", javax.swing.JOptionPane.ERROR_MESSAGE);
-            LOGGER.log(Level.SEVERE, "Error de SQL al obtener la conexión", e);
-        } finally {
-            if (conInfObras != null) {
-                try {
-                    conInfObras.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
+    private void generarInforme(String nombreArchivo) {
+        try (Connection con = new ConexionDB().getConexion()) {
+            String ruta = "./Informes/" + nombreArchivo + ".jasper";
+            JasperReport reporte = (JasperReport) JRLoader.loadObjectFromFile(ruta);
+            JasperPrint print = JasperFillManager.fillReport(reporte, null, con);
+            JasperViewer.viewReport(print, false); // false para que no cierre todo el programa al cerrar el informe
+        } catch (SQLException | JRException e) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Error al generar informe: " + e.getMessage());
+            LOGGER.log(Level.SEVERE, "Error en reporte: " + nombreArchivo, e);
         }
+    }
+    
+    private void jMenuItem6ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem6ActionPerformed
+        generarInforme("ListadoTrabajadores");
     }//GEN-LAST:event_jMenuItem6ActionPerformed
 
     private void jMenuItem7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem7ActionPerformed
-        Connection conInfObras = null;
-        try {
-            ConexionDB conector = new ConexionDB();
-            conInfObras = conector.conex;
-
-            String rutaRelativa = "./Informes/ListadoObras.jasper";
-
-            try {
-                JasperReport inforObras = (JasperReport) JRLoader.loadObjectFromFile(rutaRelativa);
-
-                JasperPrint printInfoObras = JasperFillManager.fillReport(inforObras, null, conInfObras);
-
-                JasperViewer jpViewerInfObras = new JasperViewer(printInfoObras, false);
-                jpViewerInfObras.setVisible(true);
-
-            } catch (JRException e) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Error al generar el informe:\n" + e.getMessage(), "Error de Reporte", javax.swing.JOptionPane.ERROR_MESSAGE);
-                LOGGER.log(Level.SEVERE, "Error al cargar o rellenar el JasperReport", e);
-            }
-
-        } catch (SQLException e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Error al conectar a la base de datos:\n" + e.getMessage(), "Error de Conexión", javax.swing.JOptionPane.ERROR_MESSAGE);
-            LOGGER.log(Level.SEVERE, "Error de SQL al obtener la conexión", e);
-        } finally {
-            if (conInfObras != null) {
-                try {
-                    conInfObras.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        generarInforme("ListadoObras");
     }//GEN-LAST:event_jMenuItem7ActionPerformed
 
     private void jMenuItem3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem3ActionPerformed
-       Connection conInfObras = null;
-        try {
-            ConexionDB conector = new ConexionDB();
-            conInfObras = conector.conex;
-
-            String rutaRelativa = "./Informes/ListadoGananciasTrabajadores.jasper";
-
-            try {
-                JasperReport inforObras = (JasperReport) JRLoader.loadObjectFromFile(rutaRelativa);
-
-                JasperPrint printInfoObras = JasperFillManager.fillReport(inforObras, null, conInfObras);
-
-                JasperViewer jpViewerInfObras = new JasperViewer(printInfoObras, false);
-                jpViewerInfObras.setVisible(true);
-
-            } catch (JRException e) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Error al generar el informe:\n" + e.getMessage(), "Error de Reporte", javax.swing.JOptionPane.ERROR_MESSAGE);
-                LOGGER.log(Level.SEVERE, "Error al cargar o rellenar el JasperReport", e);
-            }
-
-        } catch (SQLException e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Error al conectar a la base de datos:\n" + e.getMessage(), "Error de Conexión", javax.swing.JOptionPane.ERROR_MESSAGE);
-            LOGGER.log(Level.SEVERE, "Error de SQL al obtener la conexión", e);
-        } finally {
-            if (conInfObras != null) {
-                try {
-                    conInfObras.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+       generarInforme("ListadoGananciasTrabajadores");
     }//GEN-LAST:event_jMenuItem3ActionPerformed
 
     private void jMenuItem5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem5ActionPerformed
-        Connection conInfObras = null;
-        try {
-            ConexionDB conector = new ConexionDB();
-            conInfObras = conector.conex;
-
-            String rutaRelativa = "./Informes/ListadoGananciasObras.jasper";
-
-            try {
-                JasperReport inforObras = (JasperReport) JRLoader.loadObjectFromFile(rutaRelativa);
-
-                JasperPrint printInfoObras = JasperFillManager.fillReport(inforObras, null, conInfObras);
-
-                JasperViewer jpViewerInfObras = new JasperViewer(printInfoObras, false);
-                jpViewerInfObras.setVisible(true);
-
-            } catch (JRException e) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Error al generar el informe:\n" + e.getMessage(), "Error de Reporte", javax.swing.JOptionPane.ERROR_MESSAGE);
-                LOGGER.log(Level.SEVERE, "Error al cargar o rellenar el JasperReport", e);
-            }
-
-        } catch (SQLException e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Error al conectar a la base de datos:\n" + e.getMessage(), "Error de Conexión", javax.swing.JOptionPane.ERROR_MESSAGE);
-            LOGGER.log(Level.SEVERE, "Error de SQL al obtener la conexión", e);
-        } finally {
-            if (conInfObras != null) {
-                try {
-                    conInfObras.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        generarInforme("ListadoGananciasObras");
     }//GEN-LAST:event_jMenuItem5ActionPerformed
 
     private void jMenuItem9ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem9ActionPerformed
-        this.setVisible(false);
-        FParametros fp= new FParametros();
-        fp.setVisible(true);
+        this.dispose();
+        new FParametros().setVisible(true);
     }//GEN-LAST:event_jMenuItem9ActionPerformed
 
     private void jMenuItem8ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem8ActionPerformed
-        Connection conInfObras = null;
-        try {
-            ConexionDB conector = new ConexionDB();
-            conInfObras = conector.conex;
-
-            String rutaRelativa = "./Informes/ListadoGrafico.jasper";
-
-            try {
-                JasperReport inforObras = (JasperReport) JRLoader.loadObjectFromFile(rutaRelativa);
-
-                JasperPrint printInfoObras = JasperFillManager.fillReport(inforObras, null, conInfObras);
-
-                JasperViewer jpViewerInfObras = new JasperViewer(printInfoObras, false);
-                jpViewerInfObras.setVisible(true);
-
-            } catch (JRException e) {
-                javax.swing.JOptionPane.showMessageDialog(this, "Error al generar el informe:\n" + e.getMessage(), "Error de Reporte", javax.swing.JOptionPane.ERROR_MESSAGE);
-                LOGGER.log(Level.SEVERE, "Error al cargar o rellenar el JasperReport", e);
-            }
-
-        } catch (SQLException e) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Error al conectar a la base de datos:\n" + e.getMessage(), "Error de Conexión", javax.swing.JOptionPane.ERROR_MESSAGE);
-            LOGGER.log(Level.SEVERE, "Error de SQL al obtener la conexión", e);
-        } finally {
-            if (conInfObras != null) {
-                try {
-                    conInfObras.close();
-                } catch (SQLException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
+        generarInforme("ListadoGrafico");
     }//GEN-LAST:event_jMenuItem8ActionPerformed
 
     /**

@@ -5,38 +5,25 @@
 package Formularios;
 
 
-import javax.swing.text.MaskFormatter;
-import DModules.QryTodaInfoTrabaja;
-import DSources.DSTrabajadores;
+import DModules.QryGestionTrabajadores;
 import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
  * @author User
  */
 public class FMantenimT extends javax.swing.JFrame {
-    
-    public String seleccion;
-    DSTrabajadores user= FAutenticar.usuario;
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FMantenimT.class.getName());
-
-    /**
-     * Creates new form JMantenimiento
-     */
-    
-    public  List<DSTrabajadores> TODOTrabajadores= new ArrayList();
-    public QryTodaInfoTrabaja qry = new QryTodaInfoTrabaja();
-    public String nombres;
+      
+    private QryGestionTrabajadores gestion = new QryGestionTrabajadores();
     
     public FMantenimT() {
         initComponents();
-        Aliniciar();
+        actualizarTabla(); // Carga los datos y configura columnas
+        limpiarFormulario(); // Estado inicial
         
     }
 
@@ -51,39 +38,27 @@ public class FMantenimT extends javax.swing.JFrame {
 
         jCheckBoxMenuItem1 = new javax.swing.JCheckBoxMenuItem();
         jTextField1 = new javax.swing.JTextField();
-        buttonGroup1 = new javax.swing.ButtonGroup();
-        buttonGroup2 = new javax.swing.ButtonGroup();
+        btnGroupTipo = new javax.swing.ButtonGroup();
         jLabel1 = new javax.swing.JLabel();
-        jTabbedPane5 = new javax.swing.JTabbedPane();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tablaTrabajadores = new javax.swing.JTable();
+        btnAtras = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
-        botonModificar = new javax.swing.JButton();
-        BottonEliminar = new javax.swing.JButton();
+        btnModificar = new javax.swing.JButton();
+        btnEliminar = new javax.swing.JButton();
         jLabel2 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
         jLabel9 = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
-        TextPobla2 = new javax.swing.JTextField();
-        jComboBox2 = new javax.swing.JComboBox<>();
-        jSpinner2 = new javax.swing.JSpinner();
-        jRadioButton1 = new javax.swing.JRadioButton();
-        jRadioButton2 = new javax.swing.JRadioButton();
-        TextNombre2 = new javax.swing.JTextField();
+        txtPobla = new javax.swing.JTextField();
+        jSpinnerPVP = new javax.swing.JSpinner();
+        rbAdmin = new javax.swing.JRadioButton();
+        rbServicios = new javax.swing.JRadioButton();
+        txtNombre = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
-        NIFTexto = new javax.swing.JTextField();
-        jPanel1 = new javax.swing.JPanel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel5 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
-        TextNombre = new javax.swing.JTextField();
-        TextPobla = new javax.swing.JTextField();
-        jComboBox1 = new javax.swing.JComboBox<>();
-        TextNIF = new javax.swing.JFormattedTextField();
-        ButtomServicios = new javax.swing.JRadioButton();
-        ButtomAdmin = new javax.swing.JRadioButton();
-        jSpinner1 = new javax.swing.JSpinner();
-        jButton2 = new javax.swing.JButton();
-        jButton1 = new javax.swing.JButton();
+        txtNIF = new javax.swing.JTextField();
+        btnInsertar = new javax.swing.JButton();
+        btnCancelar = new javax.swing.JButton();
 
         jCheckBoxMenuItem1.setSelected(true);
         jCheckBoxMenuItem1.setText("jCheckBoxMenuItem1");
@@ -106,21 +81,44 @@ public class FMantenimT extends javax.swing.JFrame {
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         jLabel1.setText("MENU MANTENIMIENTO DE TRABAJADORES");
 
-        jTabbedPane5.setToolTipText("Eliminar");
+        tablaTrabajadores.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        tablaTrabajadores.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tablaTrabajadoresMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tablaTrabajadores);
 
-        botonModificar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        botonModificar.setText("Modificar");
-        botonModificar.addActionListener(new java.awt.event.ActionListener() {
+        btnAtras.setText("Atrás");
+        btnAtras.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                botonModificarActionPerformed(evt);
+                btnAtrasActionPerformed(evt);
             }
         });
 
-        BottonEliminar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        BottonEliminar.setText("Eliminar");
-        BottonEliminar.addActionListener(new java.awt.event.ActionListener() {
+        btnModificar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnModificar.setText("Modificar");
+        btnModificar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                BottonEliminarActionPerformed(evt);
+                btnModificarActionPerformed(evt);
+            }
+        });
+
+        btnEliminar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnEliminar.setText("Eliminar");
+        btnEliminar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEliminarActionPerformed(evt);
             }
         });
 
@@ -132,50 +130,55 @@ public class FMantenimT extends javax.swing.JFrame {
 
         jLabel10.setText("Tipo:");
 
-        TextPobla2.addActionListener(new java.awt.event.ActionListener() {
+        txtPobla.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                TextPobla2ActionPerformed(evt);
+                txtPoblaActionPerformed(evt);
             }
         });
 
-        jComboBox2.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                jComboBox2ItemStateChanged(evt);
-            }
-        });
-        jComboBox2.addActionListener(new java.awt.event.ActionListener() {
+        btnGroupTipo.add(rbAdmin);
+        rbAdmin.setText("Admin");
+        rbAdmin.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jComboBox2ActionPerformed(evt);
+                rbAdminActionPerformed(evt);
             }
         });
 
-        buttonGroup2.add(jRadioButton1);
-        jRadioButton1.setText("Admin");
-        jRadioButton1.addActionListener(new java.awt.event.ActionListener() {
+        btnGroupTipo.add(rbServicios);
+        rbServicios.setText("Servicios");
+        rbServicios.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jRadioButton1ActionPerformed(evt);
+                rbServiciosActionPerformed(evt);
             }
         });
 
-        buttonGroup2.add(jRadioButton2);
-        jRadioButton2.setText("Servicios");
-        jRadioButton2.addActionListener(new java.awt.event.ActionListener() {
+        txtNombre.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jRadioButton2ActionPerformed(evt);
-            }
-        });
-
-        TextNombre2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                TextNombre2ActionPerformed(evt);
+                txtNombreActionPerformed(evt);
             }
         });
 
         jLabel7.setText("NIF:");
 
-        NIFTexto.addActionListener(new java.awt.event.ActionListener() {
+        txtNIF.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                NIFTextoActionPerformed(evt);
+                txtNIFActionPerformed(evt);
+            }
+        });
+
+        btnInsertar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnInsertar.setText("Insertar");
+        btnInsertar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnInsertarActionPerformed(evt);
+            }
+        });
+
+        btnCancelar.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnCancelar.setText("Cancelar Selección");
+        btnCancelar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCancelarActionPerformed(evt);
             }
         });
 
@@ -184,209 +187,76 @@ public class FMantenimT extends javax.swing.JFrame {
         jPanel2Layout.setHorizontalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                .addGap(46, 46, 46)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(46, 46, 46)
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(btnEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 49, Short.MAX_VALUE)
+                        .addComponent(btnModificar)
+                        .addGap(54, 54, 54)
+                        .addComponent(btnInsertar, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(62, 62, 62))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                             .addGroup(jPanel2Layout.createSequentialGroup()
+                                .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(rbAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(rbServicios, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(btnCancelar))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addGroup(jPanel2Layout.createSequentialGroup()
+                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 55, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, 82, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(jLabel8)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(txtPobla, javax.swing.GroupLayout.DEFAULT_SIZE, 92, Short.MAX_VALUE))
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel2Layout.createSequentialGroup()
                                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(jPanel2Layout.createSequentialGroup()
-                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                                .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                .addGap(0, 0, Short.MAX_VALUE))
-                                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                                .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                    .addComponent(jRadioButton1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                                        .addComponent(NIFTexto, javax.swing.GroupLayout.Alignment.TRAILING)
-                                                        .addComponent(jSpinner2, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 89, Short.MAX_VALUE)))))
-                                        .addGap(18, 18, 18)
-                                        .addComponent(jRadioButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addGap(22, 22, 22))
-                                    .addGroup(jPanel2Layout.createSequentialGroup()
-                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                            .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 55, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                            .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 55, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                .addComponent(jLabel8)))
-                                        .addGap(30, 30, 30)
-                                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(TextPobla2, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                                .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 45, Short.MAX_VALUE)
-                                                .addComponent(TextNombre2, javax.swing.GroupLayout.PREFERRED_SIZE, 93, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                                .addGap(79, 79, 79))
-                            .addGroup(jPanel2Layout.createSequentialGroup()
-                                .addGap(0, 0, Short.MAX_VALUE)
-                                .addComponent(botonModificar))))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(BottonEliminar, javax.swing.GroupLayout.PREFERRED_SIZE, 84, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(26, 26, 26))
+                                    .addComponent(jLabel7, javax.swing.GroupLayout.PREFERRED_SIZE, 55, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(txtNIF, javax.swing.GroupLayout.DEFAULT_SIZE, 253, Short.MAX_VALUE)
+                                    .addComponent(jSpinnerPVP))))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel2)
-                    .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(jComboBox2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(TextNombre2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(22, 22, 22)
+                .addGap(17, 17, 17)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2)
+                    .addComponent(txtNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel8)
-                    .addComponent(TextPobla2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(24, 24, 24)
+                    .addComponent(txtPobla, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel10)
-                    .addComponent(jRadioButton1)
-                    .addComponent(jRadioButton2))
-                .addGap(13, 13, 13)
+                    .addComponent(rbAdmin)
+                    .addComponent(rbServicios))
+                .addGap(18, 18, 18)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(botonModificar)
                     .addComponent(jLabel7)
-                    .addComponent(NIFTexto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(19, 19, 19)
+                    .addComponent(txtNIF, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(BottonEliminar)
-                    .addComponent(jSpinner2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel9))
-                .addContainerGap(54, Short.MAX_VALUE))
+                    .addComponent(jLabel9)
+                    .addComponent(jSpinnerPVP, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(27, 27, 27)
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnEliminar)
+                    .addComponent(btnModificar)
+                    .addComponent(btnInsertar))
+                .addGap(18, 18, 18)
+                .addComponent(btnCancelar)
+                .addContainerGap(20, Short.MAX_VALUE))
         );
-
-        jTabbedPane5.addTab("Modificar-Eliminar", jPanel2);
-
-        jLabel3.setText("Nombre:");
-
-        jLabel4.setText("Poblacion:");
-
-        jLabel5.setText("PVP:");
-
-        jLabel6.setText("Tipo:");
-
-        TextNombre.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                TextNombreActionPerformed(evt);
-            }
-        });
-
-        TextPobla.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                TextPoblaActionPerformed(evt);
-            }
-        });
-
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "NIF", "NIE", "CIF", "Libre" }));
-        jComboBox1.addItemListener(new java.awt.event.ItemListener() {
-            public void itemStateChanged(java.awt.event.ItemEvent evt) {
-                jComboBox1ItemStateChanged(evt);
-            }
-        });
-        jComboBox1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jComboBox1ActionPerformed(evt);
-            }
-        });
-
-        buttonGroup1.add(ButtomServicios);
-        ButtomServicios.setText("Servicios");
-        ButtomServicios.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                ButtomServiciosActionPerformed(evt);
-            }
-        });
-
-        buttonGroup1.add(ButtomAdmin);
-        ButtomAdmin.setText("Administracion");
-
-        jButton2.setText("Atrás ");
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
-            }
-        });
-
-        jButton1.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        jButton1.setText("Guardar");
-        jButton1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton1ActionPerformed(evt);
-            }
-        });
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(65, 65, 65)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jButton2)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jButton1)
-                        .addGap(94, 94, 94))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 65, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 55, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(ButtomServicios, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(ButtomAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addGap(32, 32, 32)
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(TextPobla)
-                                    .addComponent(TextNombre)
-                                    .addComponent(TextNIF, javax.swing.GroupLayout.DEFAULT_SIZE, 126, Short.MAX_VALUE)
-                                    .addComponent(jSpinner1))))
-                        .addContainerGap(82, Short.MAX_VALUE))))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(TextNIF))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel3)
-                    .addComponent(TextNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel4)
-                    .addComponent(TextPobla, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jSpinner1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel5))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel6)
-                    .addComponent(ButtomServicios)
-                    .addComponent(ButtomAdmin))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jButton1)
-                    .addComponent(jButton2))
-                .addGap(0, 27, Short.MAX_VALUE))
-        );
-
-        TextNIF.getAccessibleContext().setAccessibleDescription("");
-
-        jTabbedPane5.addTab("Insertar", jPanel1);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -395,296 +265,73 @@ public class FMantenimT extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(81, 81, 81)
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 413, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(34, 34, 34)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 472, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(58, 58, 58)
-                        .addComponent(jTabbedPane5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(62, Short.MAX_VALUE))
+                        .addGap(36, 36, 36)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 413, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(btnAtras)))))
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(31, 31, 31)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(jTabbedPane5, javax.swing.GroupLayout.PREFERRED_SIZE, 298, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(160, Short.MAX_VALUE))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnAtras))
+                .addGap(26, 26, 26)
+                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(43, Short.MAX_VALUE))
         );
-
-        jTabbedPane5.getAccessibleContext().setAccessibleName("Modificar");
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jComboBox1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox1ActionPerformed
-        // TODO add your handling code here:
-   
-        
-    }//GEN-LAST:event_jComboBox1ActionPerformed
-
-    public void Aliniciar(){ 
+    
+    private void actualizarTabla() {
         try {
-            TODOTrabajadores = qry.QryCargaTodaInfoTrabajadores();
-                    } catch (SQLException ex) {
-            Logger.getLogger(FAutenticar.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        System.out.println("Se ha cargado el Array List de Trabajadores");
-        for (DSTrabajadores Cursor : TODOTrabajadores)
-           {
-               this.nombres = Cursor.getNombre();
-               this.jComboBox2.addItem(nombres);
-            }
-        NIFTexto.setEditable(false);
-        NIFTexto.setEnabled(false);
-    }
-    
-    private void jComboBox1ItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_jComboBox1ItemStateChanged
-        // TODO add your handling code here:
-                String seleccion = (String) jComboBox1.getSelectedItem();
-                MaskFormatter formatter = null;
+            DefaultTableModel modelo = gestion.obtenerTablaTrabajadores();
+            tablaTrabajadores.setModel(modelo);
 
-        try {
-            switch (seleccion) {
-                case "NIF":
-                    formatter = new MaskFormatter("########A"); // 8 números + 1 letra
-                    break;
-                case "NIE":
-                    formatter = new MaskFormatter("U########A"); // Letra inicial + 7 números + letra final
-                    break;
-                case "CIF":
-                    formatter = new MaskFormatter("U########"); // Letra inicial + 8 números
-                    break;
-                case "Libre":
-                    formatter = new MaskFormatter("********************"); // Sin formato fijo
-                    break;
-            }
-
-            if (formatter != null) {
-                formatter.setPlaceholderCharacter('_');
-                TextNIF.setFormatterFactory(
-                    new javax.swing.text.DefaultFormatterFactory(formatter)
-                );
-                TextNIF.setValue(null); // Limpia el campo al cambiar formato
-            }
-        } catch (java.text.ParseException ex) {
-            ex.printStackTrace();
-        }
-    
-    }//GEN-LAST:event_jComboBox1ItemStateChanged
-
-    private void TextNombreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TextNombreActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_TextNombreActionPerformed
-
-    private void ButtomServiciosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButtomServiciosActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_ButtomServiciosActionPerformed
-
-    private void TextPoblaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TextPoblaActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_TextPoblaActionPerformed
-
-    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-        // TODO add your handling code here:
-        String nif = TextNIF.getText().trim();
-        String nombre = TextNombre.getText().trim();
-        String poblacion = TextPobla.getText().trim();
-        String tipo = "";
-        int pvp = (int) jSpinner1.getValue();
-        System.out.println(pvp);
-
-    
-    // Determinar el tipo según el radio button
-    if (ButtomAdmin.isSelected()) {
-        tipo = "Administrativo";
-    } else if (ButtomServicios.isSelected()) {
-        tipo = "Servicios";
-    }
-
-    // Validar datos mínimos
-    if (nif.isEmpty() || nombre.isEmpty() || poblacion.isEmpty() || tipo.isEmpty()) {
-        javax.swing.JOptionPane.showMessageDialog(this, 
-            "Debes completar todos los campos.", 
-            "Error", 
-            javax.swing.JOptionPane.ERROR_MESSAGE);
-        return;
-    }
-
-    // Crear instancia del módulo de consultas
-    DModules.QryInsertarTrabajador qry = new DModules.QryInsertarTrabajador();
-
-    // Llamar al método de inserción
-    boolean exito = qry.insertarTrabajador(nif, nombre, poblacion,pvp, tipo);
-
-    // Mostrar resultado
-    if (exito) {
-        javax.swing.JOptionPane.showMessageDialog(this, 
-            nombre + " guardado correctamente.", 
-            "Éxito", 
-            javax.swing.JOptionPane.INFORMATION_MESSAGE);
-        
-        // Limpiar campos
-        TextNIF.setValue(null);
-        TextNombre.setText("");
-        TextPobla.setText("");
-        buttonGroup1.clearSelection();
-    } else {
-        javax.swing.JOptionPane.showMessageDialog(this, 
-            "No se pudo guardar el trabajador.", 
-            "Error", 
-            javax.swing.JOptionPane.ERROR_MESSAGE);
-    }
-        
-    }//GEN-LAST:event_jButton1ActionPerformed
-
-    private void TextPobla2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TextPobla2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_TextPobla2ActionPerformed
-
-    private void jComboBox2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jComboBox2ActionPerformed
-
-    private void jComboBox2ItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_jComboBox2ItemStateChanged
-        // TODO add your handling code here:
-        try {
-            TODOTrabajadores = qry.QryCargaTodaInfoTrabajadores();
-                    } catch (SQLException ex) {
-            Logger.getLogger(FAutenticar.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        System.out.println("Tamaño lista: " + TODOTrabajadores.size());
-            for (DSTrabajadores t : TODOTrabajadores) {
-            System.out.println(" -> " + t.getNombre());
-        }
-        
-        if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
-        seleccion = (String) jComboBox2.getSelectedItem();
-        if (seleccion == null || seleccion.isEmpty()) return;
-
-        for (DSTrabajadores trab : TODOTrabajadores) {
-            if (trab.getNombre().equals(seleccion)) {
-                // Cargar los datos en los campos
-                
-                TextNombre2.setText(trab.getNombre());
-                NIFTexto.setText(trab.getNif());
-                TextPobla2.setText(trab.getPoblacion());
-                jSpinner2.setValue(trab.getPVP_Hora());
-                
-                if (trab.getTipo() == 1) {  // o el valor que uses para "admin"
-                    jRadioButton1.setSelected(true);
-                } else {
-                    jRadioButton2.setSelected(true);
-                }
-
-                break;
-            }
-        }
-    }
-    }//GEN-LAST:event_jComboBox2ItemStateChanged
-
-    private void jRadioButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jRadioButton2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jRadioButton2ActionPerformed
-
-    private void jRadioButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jRadioButton1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jRadioButton1ActionPerformed
-
-    private void botonModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botonModificarActionPerformed
-        // TODO add your handling code here:
-        String nombre= TextNombre2.getText();
-        String nif= NIFTexto.getText();
-        String poblacion = TextPobla2.getText().trim();
-        int tipo = 0;
-        int pvp = (int) jSpinner2.getValue();
-        System.out.println(pvp);
-
-    
-    // Determinar el tipo según el radio button
-    if (ButtomAdmin.isSelected()) {
-        tipo = 1;
-    } 
-
-    // Validar datos mínimos
-    if (nif.isEmpty() || poblacion.isEmpty()) {
-        javax.swing.JOptionPane.showMessageDialog(this, 
-            "Debes completar todos los campos.", 
-            "Error", 
-            javax.swing.JOptionPane.ERROR_MESSAGE);
-        return;
-    }
-
-    // Crear instancia del módulo de consultas
-    DModules.QryModificaTrabajador modifi = new DModules.QryModificaTrabajador();
-
-    // Llamar al método de inserción
-    boolean exito = modifi.modificarTrabajador(nif,nombre, poblacion,pvp, tipo);
-
-    // Mostrar resultado
-    if (exito) {
-        javax.swing.JOptionPane.showMessageDialog(this, " guardado correctamente.", 
-            "Éxito", 
-            javax.swing.JOptionPane.INFORMATION_MESSAGE);
-        
-        // Limpiar campos
-        
-    } else {
-        javax.swing.JOptionPane.showMessageDialog(this, 
-            "No se pudo guardar el trabajador.", 
-            "Error", 
-            javax.swing.JOptionPane.ERROR_MESSAGE);
-    }
-        
-    }//GEN-LAST:event_botonModificarActionPerformed
-
-    private void BottonEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BottonEliminarActionPerformed
-        // TODO add your handling code here:
-        String nif = NIFTexto.getText().trim();
-        if(user.getNif().equals(nif)){
-            javax.swing.JOptionPane.showMessageDialog(this, "Estas borrando el usuario acutal.", 
-            "Éxito", 
-            javax.swing.JOptionPane.INFORMATION_MESSAGE);
-            this.setVisible(false);
-            user=null;
-            new FMenPrincipal().setVisible(true);
+            // OCULTAR COLUMNA 4 (NIF REAL)
+            tablaTrabajadores.getColumnModel().getColumn(4).setMinWidth(0);
+            tablaTrabajadores.getColumnModel().getColumn(4).setMaxWidth(0);
+            tablaTrabajadores.getColumnModel().getColumn(4).setPreferredWidth(0);
             
+            // OCULTAR COLUMNA 5 (NOMBRE REAL)
+            tablaTrabajadores.getColumnModel().getColumn(5).setMinWidth(0);
+            tablaTrabajadores.getColumnModel().getColumn(5).setMaxWidth(0);
+            tablaTrabajadores.getColumnModel().getColumn(5).setPreferredWidth(0);
+
+        } catch (SQLException ex) {
+            Logger.getLogger(FMantenimT.class.getName()).log(Level.SEVERE, null, ex);
+            JOptionPane.showMessageDialog(this, "Error al cargar datos: " + ex.getMessage());
         }
-        
-
-    // Crear instancia del módulo de consultas
-    DModules.QryEliminarTrabajador delete = new DModules.QryEliminarTrabajador();
-
-    // Llamar al método de inserción
-    boolean exito = delete.eliminarTrabajador(nif);
-
-    // Mostrar resultado
-    if (exito) {
-        javax.swing.JOptionPane.showMessageDialog(this, " Eliminado correctamente.", 
-            "Éxito", 
-            javax.swing.JOptionPane.INFORMATION_MESSAGE);
-        
-        // Limpiar campos
-        
-    } else {
-        javax.swing.JOptionPane.showMessageDialog(this, 
-            "No se pudo eliminar el trabajador.", 
-            "Error", 
-            javax.swing.JOptionPane.ERROR_MESSAGE);
     }
+    
+    private void limpiarFormulario() {
+        txtNIF.setText("");
+        txtNIF.setEditable(true); // Permitimos escribir NIF nuevo  
+        txtNombre.setText("");
+        txtPobla.setText("");
+        jSpinnerPVP.setValue(0);
+        btnGroupTipo.clearSelection();
         
-    }//GEN-LAST:event_BottonEliminarActionPerformed
-
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
-        this.setVisible(false);
-        new FMenPrincipal().setVisible(true);
-    }//GEN-LAST:event_jButton2ActionPerformed
-
-    private void TextNombre2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TextNombre2ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_TextNombre2ActionPerformed
-
+        tablaTrabajadores.clearSelection(); // Quitamos selección de la tabla
+        
+        // Estado de botones: Solo Insertar disponible
+        btnInsertar.setEnabled(true);
+        btnModificar.setEnabled(false);
+        btnEliminar.setEnabled(false);
+    }
+       
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
         // TODO add your handling code here:
 
@@ -694,9 +341,139 @@ public class FMantenimT extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_formPropertyChange
 
-    private void NIFTextoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_NIFTextoActionPerformed
-    
-    }//GEN-LAST:event_NIFTextoActionPerformed
+    private void tablaTrabajadoresMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tablaTrabajadoresMouseClicked
+        int fila = tablaTrabajadores.getSelectedRow();
+        if (fila != -1) {
+            txtNIF.setText(""); 
+            txtNIF.setEditable(false);
+            
+            txtNombre.setText(tablaTrabajadores.getValueAt(fila, 5).toString());
+            txtPobla.setText(tablaTrabajadores.getValueAt(fila, 1).toString());
+            
+            // Convertir PVP a entero
+            try {
+                int pvp = Integer.parseInt(tablaTrabajadores.getValueAt(fila, 2).toString());
+                jSpinnerPVP.setValue(pvp);
+            } catch(NumberFormatException e) {
+                jSpinnerPVP.setValue(0);
+            }
+            
+            // Tipo
+            String tipo = tablaTrabajadores.getValueAt(fila, 3).toString();
+            if (tipo.equalsIgnoreCase("Administrativo")) {
+                rbAdmin.setSelected(true);
+            } else {
+                rbServicios.setSelected(true);
+            }
+            
+            // Cambiar estado de botones
+            btnInsertar.setEnabled(false); // No se puede insertar una selección
+            btnModificar.setEnabled(true);
+            btnEliminar.setEnabled(true);
+        }        
+    }//GEN-LAST:event_tablaTrabajadoresMouseClicked
+
+    private void txtNIFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNIFActionPerformed
+
+    }//GEN-LAST:event_txtNIFActionPerformed
+
+    private void txtNombreActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNombreActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtNombreActionPerformed
+
+    private void rbServiciosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbServiciosActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_rbServiciosActionPerformed
+
+    private void rbAdminActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbAdminActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_rbAdminActionPerformed
+
+    private void txtPoblaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPoblaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtPoblaActionPerformed
+
+    private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
+        int fila = tablaTrabajadores.getSelectedRow();
+        if (fila == -1) return;
+
+        String nifReal = tablaTrabajadores.getValueAt(fila, 4).toString();
+        String nombreReal = tablaTrabajadores.getValueAt(fila, 5).toString();
+
+        // Seguridad: No borrarse a uno mismo
+        if (FAutenticar.usuario != null && FAutenticar.usuario.getNif().equals(nifReal)) {
+            JOptionPane.showMessageDialog(this, "No puedes eliminar tu propio usuario.");
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(this, "¿Seguro que deseas eliminar a " + nombreReal + "?");
+        if (confirm == JOptionPane.YES_OPTION) {
+            try {
+                if (gestion.eliminarTrabajador(nifReal)) {
+                    JOptionPane.showMessageDialog(this, "Eliminado.");
+                    actualizarTabla();
+                    limpiarFormulario(); // Se limpia automáticamente
+                }
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(this, "Error (Puede tener datos relacionados): " + ex.getMessage());
+            }
+        }
+    }//GEN-LAST:event_btnEliminarActionPerformed
+
+    private void btnModificarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModificarActionPerformed
+        int fila = tablaTrabajadores.getSelectedRow();
+        if (fila == -1) return;
+
+        // Recuperamos el NIF REAL de la columna 4 (Oculta)
+        String nifReal = tablaTrabajadores.getValueAt(fila, 4).toString();
+        
+        String nombre = txtNombre.getText();
+        String pobla = txtPobla.getText();
+        int pvp = (int) jSpinnerPVP.getValue();
+        int tipo = rbAdmin.isSelected() ? 1 : 0;
+
+        try {
+            if (gestion.modificarTrabajador(nifReal, nombre, pobla, pvp, tipo)) {
+                JOptionPane.showMessageDialog(this, "Modificado correctamente.");
+                actualizarTabla();
+                limpiarFormulario(); // Se limpia automáticamente
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error al modificar: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnModificarActionPerformed
+
+    private void btnInsertarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInsertarActionPerformed
+        String nif = txtNIF.getText().trim();
+        String nombre = txtNombre.getText().trim();
+        String pobla = txtPobla.getText().trim();
+        int pvp = (int) jSpinnerPVP.getValue();
+        int tipo = rbAdmin.isSelected() ? 1 : 0;
+
+        if (nif.isEmpty() || nombre.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "NIF y Nombre son obligatorios.");
+            return;
+        }
+
+        try {
+            if (gestion.insertarTrabajador(nif, nombre, pobla, pvp, tipo)) {
+                JOptionPane.showMessageDialog(this, "Trabajador insertado.");
+                actualizarTabla();
+                limpiarFormulario(); // Se limpia automáticamente tras éxito
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Error al insertar: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnInsertarActionPerformed
+
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+        limpiarFormulario();
+    }//GEN-LAST:event_btnCancelarActionPerformed
+
+    private void btnAtrasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtrasActionPerformed
+        dispose();
+        new FMenPrincipal().setVisible(true);
+    }//GEN-LAST:event_btnAtrasActionPerformed
 
     /**
      * @param args the command line arguments
@@ -715,7 +492,7 @@ public class FMantenimT extends javax.swing.JFrame {
                 }
             }
         } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(FMantenimT.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }
         //</editor-fold>
 
@@ -724,40 +501,28 @@ public class FMantenimT extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton BottonEliminar;
-    private javax.swing.JRadioButton ButtomAdmin;
-    private javax.swing.JRadioButton ButtomServicios;
-    private javax.swing.JTextField NIFTexto;
-    private javax.swing.JFormattedTextField TextNIF;
-    private javax.swing.JTextField TextNombre;
-    private javax.swing.JTextField TextNombre2;
-    private javax.swing.JTextField TextPobla;
-    private javax.swing.JTextField TextPobla2;
-    private javax.swing.JButton botonModificar;
-    private javax.swing.ButtonGroup buttonGroup1;
-    private javax.swing.ButtonGroup buttonGroup2;
-    private javax.swing.JButton jButton1;
-    private javax.swing.JButton jButton2;
+    private javax.swing.JButton btnAtras;
+    private javax.swing.JButton btnCancelar;
+    private javax.swing.JButton btnEliminar;
+    private javax.swing.ButtonGroup btnGroupTipo;
+    private javax.swing.JButton btnInsertar;
+    private javax.swing.JButton btnModificar;
     private javax.swing.JCheckBoxMenuItem jCheckBoxMenuItem1;
-    private javax.swing.JComboBox<String> jComboBox1;
-    private javax.swing.JComboBox<String> jComboBox2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
-    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JRadioButton jRadioButton1;
-    private javax.swing.JRadioButton jRadioButton2;
-    private javax.swing.JSpinner jSpinner1;
-    private javax.swing.JSpinner jSpinner2;
-    private javax.swing.JTabbedPane jTabbedPane5;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JSpinner jSpinnerPVP;
     private javax.swing.JTextField jTextField1;
+    private javax.swing.JRadioButton rbAdmin;
+    private javax.swing.JRadioButton rbServicios;
+    private javax.swing.JTable tablaTrabajadores;
+    private javax.swing.JTextField txtNIF;
+    private javax.swing.JTextField txtNombre;
+    private javax.swing.JTextField txtPobla;
     // End of variables declaration//GEN-END:variables
 }

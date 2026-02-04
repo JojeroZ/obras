@@ -1,70 +1,32 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package DSources;
 
-
 public class DSObras {
-    String Codigo;
-    String Descripcion;
-    String Fecha_Termina;
-    int Descuento;
-    
-    
-     public DSObras(String Codigo, String Descripcion, String Fecha_Termina, int Descuento) {
-        this.Codigo = Codigo;
-        this.Descripcion = Descripcion;
-        this.Fecha_Termina= Fecha_Termina;
-        this.Descuento= Descuento;
+    private String codigo;
+    private String descripcion;
+    private String fechaTermina;
+    private int descuento;
+
+    public DSObras(String codigo, String descripcion, String fechaTermina, int descuento) {
+        this.codigo = codigo;
+        this.descripcion = descripcion;
+        this.fechaTermina = fechaTermina;
+        this.descuento = descuento;
     }
 
-    public String getCodigo() {
-        return Codigo;
-    }
+    public String getCodigo() { return codigo; }
+    public void setCodigo(String codigo) { this.codigo = codigo; }
 
-    public int getDescuento() {
-        return Descuento;
-    }
+    public String getDescripcion() { return descripcion; }
+    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
 
-    public String getFecha_Termina() {
-        return Fecha_Termina;
-    }
+    public String getFechaTermina() { return fechaTermina; }
+    public void setFechaTermina(String fechaTermina) { this.fechaTermina = fechaTermina; }
 
-    public void setCodigo(String Codigo) {
-        this.Codigo = Codigo;
-    }
+    public int getDescuento() { return descuento; }
+    public void setDescuento(int descuento) { this.descuento = descuento; }
 
-    public void setDescuento(int Descuento) {
-        this.Descuento = Descuento;
-    }
-
-    public void setFecha_Termina(String Fecha_Termina) {
-        this.Fecha_Termina = Fecha_Termina;
-    }
-
-    
-
-    public String getDescripcion() {
-        return Descripcion;
-    }
-    
-   
-
-    public void setDescripcion(String Descripcion) {
-        this.Descripcion = Descripcion;
-    }
-    
-   
     @Override
     public String toString() {
-    return "DSObras {" +
-           "Codigo='" + Codigo + '\'' +
-           ", Descripcion='" + Descripcion + '\'' +
-           ", Fecha_Termina=" + Fecha_Termina +
-           ", Descuento=" + Descuento +
-           '}';
-}
-
-        
+        return descripcion; // Para que el ComboBox en FServicios muestre la descripción
+    }
 }

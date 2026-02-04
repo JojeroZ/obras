@@ -89,7 +89,7 @@
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="jMenuCerrar">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Cerrar Cesion"/>
+                <Property name="text" type="java.lang.String" value="Cerrar Sesi&#xf3;n"/>
                 <Property name="enabled" type="boolean" value="false"/>
               </Properties>
               <Events>
